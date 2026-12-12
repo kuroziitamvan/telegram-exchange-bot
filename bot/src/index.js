@@ -1,5 +1,5 @@
 import { Bot, InlineKeyboard, InputFile } from "grammy";
-import { existsSync } from "node:fs";
+import sharp from "sharp";
 
 const token = process.env["TELEGRAM_BOT_TOKEN"];
 if (!token) {
@@ -13,7 +13,7 @@ const CACHE_TTL = 30 * 60 * 1000;
 const rateCache = new Map();
 const pendingConversion = new Map();
 const currencyNames = new Intl.DisplayNames(["id"], { type: "currency" });
-const MENU_IMAGE = new URL("../assets/menu.png", import.meta.url);
+const MENU_LOGO = new URL("../assets/kurozii-logo.svg", import.meta.url);
 
 const FLAGS = {
   USD: "🇺🇸", IDR: "🇮🇩", EUR: "🇪🇺", GBP: "🇬🇧", JPY: "🇯🇵",
@@ -96,10 +96,10 @@ function currencyKeyboard(prefix = "rate", codes = POPULAR) {
 }
 async function showMenu(ctx, edit = false) {
   const caption =
-    "👑 <b>KUROZII EXCHANGE</b>\n" +
-    "<i>Your world currency companion.</i> 🌐\n\n" +
-    "Selamat datang! Cek kurs, cari mata uang, dan hitung konversi dari berbagai negara.\n\n" +
-    "Pilih fitur di bawah ini untuk mulai.";
+    "KUROZII EXCHANGE\\n" +
+    "<i>World currencies. One simple place.</i>\\n\\n" +
+    "Cek kurs, cari mata uang, dan hitung konversi dari berbagai negara.\\n\\n" +
+    "Pilih fitur di bawah untuk mulai.";
   if (edit) {
     try {
       await ctx.editMessageCaption({ caption, parse_mode: "HTML", reply_markup: mainKeyboard() });
@@ -110,14 +110,14 @@ async function showMenu(ctx, edit = false) {
       return;
     } catch {}
   }
-  if (existsSync(MENU_IMAGE)) {
-    await ctx.replyWithPhoto(new InputFile(MENU_IMAGE), {
+  try {
+    const logo = await sharp(MENU_LOGO).resize(900, 900, { fit: "contain" }).png().toBuffer();
+    await ctx.replyWithPhoto(new InputFile(logo, "kurozii-logo.png"), {
       caption, parse_mode: "HTML", reply_markup: mainKeyboard(),
     });
-  } else {
-    await ctx.reply(caption + "\n\n<i>Pasang gambar menu di bot/assets/menu.png untuk menampilkan banner.</i>", {
-      parse_mode: "HTML", reply_markup: mainKeyboard(),
-    });
+  } catch (error) {
+    console.error("Logo menu gagal dimuat:", error.message);
+    await ctx.reply(caption, { parse_mode: "HTML", reply_markup: mainKeyboard() });
   }
 }
 async function showRates(ctx, base) {
