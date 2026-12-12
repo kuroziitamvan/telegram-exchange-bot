@@ -9,12 +9,12 @@ if (!token) {
 }
 
 const bot = new Bot(token);
-const terminal = { reset: "\\x1b[0m", bold: "\\x1b[1m", dim: "\\x1b[2m", white: "\\x1b[97m", gray: "\\x1b[90m", green: "\\x1b[92m", yellow: "\\x1b[93m", cyan: "\\x1b[96m" };
+const terminal = { reset: "\x1b[0m", bold: "\x1b[1m", dim: "\x1b[2m", white: "\x1b[97m", gray: "\x1b[90m", green: "\x1b[92m", yellow: "\x1b[93m", cyan: "\x1b[96m" };
 const paint = (color, value) => `${terminal[color]}${value}${terminal.reset}`;
 const divider = paint("gray", "  ─────────────────────────────────────────────────────────");
 
 function cleanLog(value, max = 420) {
-  return String(value ?? "").replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g, "").replace(/\\s+/g, " ").trim().slice(0, max);
+  return String(value ?? "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 }
 function logIncoming(ctx) {
   const message = ctx.message;
@@ -322,7 +322,7 @@ const stop = (signal) => {
 process.once("SIGINT", () => stop("SIGINT"));
 process.once("SIGTERM", () => stop("SIGTERM"));
 
-if (process.stdout.isTTY && process.env.TERM !== "dumb") process.stdout.write("\\x1b[2J\\x1b[H");
+if (process.stdout.isTTY && process.env.TERM !== "dumb") process.stdout.write("\x1b[2J\x1b[H");
 showStartup();
 console.log(`  ${paint("yellow", "◌")} ${paint("gray", "Menghubungkan ke Telegram...")}`);
 
