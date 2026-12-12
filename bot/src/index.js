@@ -269,13 +269,45 @@ bot.on("message:text", async (ctx, next) => {
 });
 bot.catch((error) => console.error("Telegram bot gagal memproses update:", error.error));
 
+const terminal = { reset: "\x1b[0m", bold: "\x1b[1m", dim: "\x1b[2m", white: "\x1b[97m", gray: "\x1b[90m", green: "\x1b[92m", yellow: "\x1b[93m" };
+const paint = (color, value) => `${terminal[color]}${value}${terminal.reset}`;
+const divider = paint("gray", "  ──────────────────────────────────────────────────");
+
+function showStartup() {
+  console.log("");
+  console.log(paint("white", "  ╔══════════════════════════════════════════════════╗"));
+  console.log(paint("white", "  ║") + paint("bold", "             K U R O Z I I   E X C H A N G E       ") + paint("white", "║"));
+  console.log(paint("white", "  ║") + paint("gray", "               WORLD CURRENCY SERVICE              ") + paint("white", "║"));
+  console.log(paint("white", "  ╚══════════════════════════════════════════════════╝"));
+  console.log("");
+  console.log(`  ${paint("gray", "APP")}       ${paint("white", "KUROZII EXCHANGE")}`);
+  console.log(`  ${paint("gray", "RUNTIME")}   ${paint("white", `Node.js ${process.version}`)}`);
+  console.log(`  ${paint("gray", "MODE")}      ${paint("white", "Telegram Long Polling")}`);
+  console.log(`  ${paint("gray", "PROCESS")}   ${paint("white", process.env.PM2_HOME ? "PM2 managed" : "Direct")}`);
+  console.log(divider);
+}
+
 let stopping = false;
 const stop = (signal) => {
   if (stopping) return;
   stopping = true;
-  console.info(`Menerima ${signal}; menghentikan bot...`);
+  console.log("");
+  console.log(`  ${paint("yellow", "●")} ${paint("white", `Menerima ${signal} — menghentikan bot dengan aman...`)}`);
   bot.stop();
 };
 process.once("SIGINT", () => stop("SIGINT"));
 process.once("SIGTERM", () => stop("SIGTERM"));
-await bot.start({ onStart: (info) => console.info(`Bot @${info.username} berjalan dengan long polling.`) });
+
+showStartup();
+console.log(`  ${paint("yellow", "◌")} ${paint("gray", "Menghubungkan ke Telegram...")}`);
+
+await bot.start({
+  onStart: (info) => {
+    console.log(`  ${paint("green", "●")} ${paint("bold", "BOT ONLINE")} ${paint("white", `@${info.username}`)}`);
+    console.log(`  ${paint("gray", "Started")}   ${paint("white", new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Jakarta" }))}`);
+    console.log(`  ${paint("gray", "Status")}    ${paint("green", "Operational")}`);
+    console.log(divider);
+    console.log(`  ${paint("gray", "INFO")}      ${paint("white", "Tekan Ctrl+C untuk menghentikan bot")}`);
+    console.log("");
+  },
+});
