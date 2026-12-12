@@ -9,6 +9,33 @@ if (!token) {
 }
 
 const bot = new Bot(token);
+const terminal = { reset: "\\x1b[0m", bold: "\\x1b[1m", dim: "\\x1b[2m", white: "\\x1b[97m", gray: "\\x1b[90m", green: "\\x1b[92m", yellow: "\\x1b[93m", cyan: "\\x1b[96m" };
+const paint = (color, value) => `${terminal[color]}${value}${terminal.reset}`;
+const divider = paint("gray", "  ─────────────────────────────────────────────────────────");
+
+function cleanLog(value, max = 420) {
+  return String(value ?? "").replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/g, "").replace(/\\s+/g, " ").trim().slice(0, max);
+}
+function logIncoming(ctx) {
+  const message = ctx.message;
+  const callback = ctx.callbackQuery;
+  const from = message?.from || callback?.from || ctx.from;
+  if (!from) return;
+  const name = cleanLog([from.first_name, from.last_name].filter(Boolean).join(" ")) || "Unknown";
+  const username = from.username ? `@${cleanLog(from.username, 64)}` : "tanpa-username";
+  const chat = message?.chat;
+  const chatLabel = chat?.type === "private" ? "PRIVATE" : (chat?.title ? cleanLog(chat.title, 70) : (chat?.type || "CHAT").toUpperCase());
+  const body = message?.text || message?.caption || (callback ? `TOMBOL: ${callback.data}` : message?.photo ? "[Foto]" : message?.document ? "[Dokumen]" : message?.sticker ? "[Stiker]" : message?.voice ? "[Pesan suara]" : message?.contact ? "[Kontak]" : message ? "[Pesan non-teks]" : "[Update]");
+  const stamp = new Date().toLocaleTimeString("id-ID", { hour12: false, timeZone: "Asia/Jakarta" });
+  console.log(`  ${paint("gray", stamp)}  ${paint("cyan", "IN")}  ${paint("white", name)} ${paint("gray", username)}`);
+  console.log(`  ${paint("gray", chatLabel)}  ${paint("white", cleanLog(body))}`);
+  console.log(`  ${paint("gray", `ID ${from.id}`)}`);
+  console.log("");
+}
+bot.use(async (ctx, next) => {
+  logIncoming(ctx);
+  await next();
+});
 const API_URL = "https://open.er-api.com/v6/latest";
 const CACHE_TTL = 30 * 60 * 1000;
 const rateCache = new Map();
@@ -269,9 +296,6 @@ bot.on("message:text", async (ctx, next) => {
 });
 bot.catch((error) => console.error("Telegram bot gagal memproses update:", error.error));
 
-const terminal = { reset: "\x1b[0m", bold: "\x1b[1m", dim: "\x1b[2m", white: "\x1b[97m", gray: "\x1b[90m", green: "\x1b[92m", yellow: "\x1b[93m" };
-const paint = (color, value) => `${terminal[color]}${value}${terminal.reset}`;
-const divider = paint("gray", "  ──────────────────────────────────────────────────");
 
 function showStartup() {
   console.log("");
@@ -298,6 +322,7 @@ const stop = (signal) => {
 process.once("SIGINT", () => stop("SIGINT"));
 process.once("SIGTERM", () => stop("SIGTERM"));
 
+if (process.stdout.isTTY && process.env.TERM !== "dumb") process.stdout.write("\\x1b[2J\\x1b[H");
 showStartup();
 console.log(`  ${paint("yellow", "◌")} ${paint("gray", "Menghubungkan ke Telegram...")}`);
 
