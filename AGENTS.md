@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture Decisions
+- Keep the Telegram bot as a standalone Node.js process under `bot/` so VPS deployment does not depend on the web app runtime.
