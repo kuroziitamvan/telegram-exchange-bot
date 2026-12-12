@@ -1,5 +1,6 @@
 import { Bot, InlineKeyboard, InputFile } from "grammy";
 import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 
 const token = process.env["TELEGRAM_BOT_TOKEN"];
 if (!token) {
@@ -111,7 +112,7 @@ async function showMenu(ctx, edit = false) {
     } catch {}
   }
   try {
-    const logo = await sharp(MENU_LOGO).resize(900, 900, { fit: "contain" }).png().toBuffer();
+    const logo = await sharp(fileURLToPath(MENU_LOGO)).resize(900, 900, { fit: "contain" }).png().toBuffer();
     await ctx.replyWithPhoto(new InputFile(logo, "kurozii-logo.png"), {
       caption, parse_mode: "HTML", reply_markup: mainKeyboard(),
     });
