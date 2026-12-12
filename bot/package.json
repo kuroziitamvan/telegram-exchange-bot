@@ -10,6 +10,7 @@
     "check": "node --check src/index.js"
   },
   "dependencies": {
-    "grammy": "^1.48.0"
+    "grammy": "^1.48.0",
+    "sharp": "^0.34.5"
   }
 }
