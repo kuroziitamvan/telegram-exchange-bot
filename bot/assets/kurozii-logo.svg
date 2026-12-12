@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <rect width="900" height="900" fill="#f7f7f5"/>
+  <rect x="42" y="42" width="816" height="816" rx="34" fill="none" stroke="#171717" stroke-width="8"/>
+  <circle cx="450" cy="390" r="226" fill="none" stroke="#171717" stroke-width="12"/>
+  <path d="M324 560V220h78v137l145-137h105L475 391l183 169H548L402 425v135z" fill="#171717"/>
+  <path d="M180 690h540" stroke="#171717" stroke-width="8"/>
+  <text x="450" y="760" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="10" fill="#171717">KUROZII</text>
+  <text x="450" y="808" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="600" letter-spacing="8" fill="#555">EXCHANGE</text>
+</svg>
